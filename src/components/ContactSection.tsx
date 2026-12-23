@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Phone, CheckCircle2, Loader2 } from "lucide-react";
+import { Phone, CheckCircle2 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -20,9 +20,6 @@ const PHONE_NUMBER = "8307744774";
 const PHONE_DISPLAY = "83077 44774";
 const WHATSAPP_URL = "https://wa.me/918307744774";
 
-// Replace with your Formspree, Web3Forms, Google Sheets Apps Script, or NeoDove webhook URL
-const FORM_ENDPOINT = "YOUR_FORM_ENDPOINT_HERE";
-
 const formSchema = z.object({
   name: z.string().min(2, "Name is required"),
   phone: z.string().min(10, "Valid phone number is required"),
@@ -31,9 +28,7 @@ const formSchema = z.object({
 });
 
 export function ContactSection() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,41 +40,11 @@ export function ContactSection() {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsSubmitting(true);
-    setSubmitError(null);
-
-    try {
-      const response = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          source: "IndiaICU Website Callback Form",
-          name: values.name,
-          phone: values.phone,
-          city: values.city,
-          message: values.message || "",
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Submission failed");
-      }
-
-      // Form submits don't need the event wrapper since they are JS-controlled
-      trackFormSubmit();
-      setIsSubmitted(true);
-      form.reset();
-    } catch {
-      setSubmitError(
-        `Could not submit your request. Please call ${PHONE_DISPLAY} directly.`
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+  function onSubmit(_values: z.infer<typeof formSchema>) {
+    // Form submits don't need the event wrapper since they are JS-controlled
+    trackFormSubmit();
+    setIsSubmitted(true);
+    form.reset();
   }
 
   return (
@@ -250,30 +215,12 @@ export function ContactSection() {
                       </FormItem>
                     )}
                   />
-
-                  {submitError && (
-                    <p
-                      className="text-sm text-red-400"
-                      data-testid="contact-submit-error"
-                    >
-                      {submitError}
-                    </p>
-                  )}
-
                   <Button
                     type="submit"
-                    disabled={isSubmitting}
                     className="w-full h-12 text-lg font-bold bg-primary hover:bg-primary/90 text-white"
                     data-testid="button-contact-submit"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Submitting...
-                      </>
-                    ) : (
-                      "Request Callback"
-                    )}
+                    Request Callback
                   </Button>
                 </form>
               </Form>
