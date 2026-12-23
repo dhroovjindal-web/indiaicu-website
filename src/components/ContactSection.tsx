@@ -25,6 +25,9 @@ const formSchema = z.object({
   phone: z.string().min(10, "Valid phone number is required"),
   city: z.string().min(2, "City is required"),
   message: z.string().optional(),
+  consent: z.boolean().refine((val) => val === true, {
+    message: "Please accept the Terms & Conditions and Privacy Policy",
+  }),
 });
 
 export function ContactSection() {
@@ -37,6 +40,7 @@ export function ContactSection() {
       phone: "",
       city: "",
       message: "",
+      consent: false,
     },
   });
 
@@ -211,6 +215,51 @@ export function ContactSection() {
                             data-testid="input-contact-message"
                           />
                         </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="consent"
+                    render={({ field }) => (
+                      <FormItem className="space-y-2">
+                        <div className="flex items-start gap-3">
+                          <FormControl>
+                            <input
+                              type="checkbox"
+                              id="contact-consent"
+                              checked={field.value}
+                              onChange={(e) => field.onChange(e.target.checked)}
+                              className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-primary cursor-pointer"
+                              data-testid="checkbox-contact-consent"
+                            />
+                          </FormControl>
+                          <label
+                            htmlFor="contact-consent"
+                            className="text-sm text-gray-300 leading-relaxed cursor-pointer"
+                          >
+                            I agree to the{" "}
+                            <a
+                              href="/terms"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-primary underline hover:text-primary/80"
+                            >
+                              Terms &amp; Conditions
+                            </a>{" "}
+                            and{" "}
+                            <a
+                              href="/privacy"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-primary underline hover:text-primary/80"
+                            >
+                              Privacy Policy
+                            </a>
+                            , and consent to receive a callback from IndiaICU.
+                          </label>
+                        </div>
                         <FormMessage />
                       </FormItem>
                     )}
